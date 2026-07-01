@@ -452,7 +452,7 @@ const GRSurface* ScreenRecoveryUI::GetCurrentText() const {
 }
 
 int ScreenRecoveryUI::PixelsFromDp(int dp) const {
-  return dp * density_;
+  return dp;
 }
 
 // Here's the intended layout:
@@ -576,10 +576,12 @@ void ScreenRecoveryUI::draw_foreground_locked() {
   }
 }
 
-/* recovery dark:  #7C4DFF
-   recovery light: #F890FF
-   fastbootd dark: #E65100
-   fastboot light: #FDD835 */
+/* recovery dark:  #002F74
+   recovery light: #0063F7
+   recovery text: #D5E6FF
+   fastbootd dark: #2B1595
+   fastbootd light: #431FF5
+   fastbootd text: #BEB1FF */
 void ScreenRecoveryUI::SetColor(UIElement e) const {
   switch (e) {
     case UIElement::BATTERY_LOW:
@@ -590,34 +592,37 @@ void ScreenRecoveryUI::SetColor(UIElement e) const {
       break;
     case UIElement::INFO:
       if (fastbootd_logo_enabled_)
-        gr_color(0xfd, 0xd8, 0x35, 255);
+        gr_color(0x43, 0x1f, 0xf5, 255);
       else
-        gr_color(0xf8, 0x90, 0xff, 255);
+        gr_color(0x00, 0x63, 0xf7, 255);
       break;
     case UIElement::HEADER:
       if (fastbootd_logo_enabled_)
-        gr_color(0xfd, 0xd8,0x35, 255);
+        gr_color(0x43, 0x1f, 0xf5, 255);
       else
-        gr_color(0xf8, 0x90, 0xff, 255);
+        gr_color(0x00, 0x63, 0xf7, 255);
       break;
     case UIElement::MENU:
-      gr_color(0xd8, 0xd8, 0xd8, 255);
+      if (fastbootd_logo_enabled_)
+        gr_color(0xbe, 0xb1, 0xff, 255);
+      else
+        gr_color(0xd5, 0xe6, 0xff, 255);
       break;
     case UIElement::MENU_SEL_BG:
     case UIElement::SCROLLBAR:
       if (fastbootd_logo_enabled_)
-        gr_color(0xe6, 0x51, 0x00, 255);
+        gr_color(0x2b, 0x15, 0x95, 255);
       else
-        gr_color(0x7c, 0x4d, 0xff, 255);
+        gr_color(0x00, 0x2f, 0x74, 255);
       break;
     case UIElement::MENU_SEL_BG_ACTIVE:
       gr_color(0, 156, 100, 255);
       break;
     case UIElement::MENU_SEL_FG:
       if (fastbootd_logo_enabled_)
-        gr_color(0, 0, 0, 255);
+        gr_color(0xbe, 0xb1, 0xff, 255);
       else
-        gr_color(0xd8, 0xd8, 0xd8, 255);
+        gr_color(0xd5, 0xe6, 0xff, 255);
       break;
     case UIElement::LOG:
       gr_color(196, 196, 196, 255);
@@ -626,7 +631,10 @@ void ScreenRecoveryUI::SetColor(UIElement e) const {
       gr_color(0, 0, 0, 160);
       break;
     default:
-      gr_color(255, 255, 255, 255);
+      if (fastbootd_logo_enabled_)
+        gr_color(0xbe, 0xb1, 0xff, 255);
+      else
+        gr_color(0xd5, 0xe6, 0xff, 255);
       break;
   }
 }
@@ -799,17 +807,18 @@ void ScreenRecoveryUI::SetTitle(const std::vector<std::string>& lines) {
 
 std::vector<std::string> ScreenRecoveryUI::GetMenuHelpMessage() const {
   // clang-format off
-  static std::vector<std::string> REGULAR_HELP{
-    "Use the volume up/down keys to navigate.",
-    "Use the power key to select.",
+  static std::vector<std::string> BUTTON_HELP{
+    "How to control recovery menu:",
+    "* Press and hold the RIGHT direction on the right scroll wheel",
+    "  until the menu starts cycling by itself.",
+    "",
+    "* Use up/down to move the highlight, and press RIGHT to select.",
   };
-  static std::vector<std::string> LONG_PRESS_HELP{
-    "Any button cycles highlight.",
-    "Long-press activates.",
+  static std::vector<std::string> TOUCH_HELP = {
+    "Use the touch screen to navigate.",
   };
-  static const std::vector<std::string> NO_HELP = {};
   // clang-format on
-  return HasTouchScreen() ? NO_HELP : HasThreeButtons() ? REGULAR_HELP : LONG_PRESS_HELP;
+  return HasTouchScreen() ? TOUCH_HELP : BUTTON_HELP;
 }
 
 // Redraws everything on the screen. Does not flip pages. Should only be called with updateMutex
@@ -1166,8 +1175,6 @@ bool ScreenRecoveryUI::Init(const std::string& locale) {
 
   // Are we portrait or landscape?
   layout_ = (gr_fb_width() > gr_fb_height()) ? LANDSCAPE : PORTRAIT;
-  // Are we the large variant of our base layout?
-  if (gr_fb_height() > PixelsFromDp(800)) ++layout_;
 
   text_ = Alloc2d(text_rows_, text_cols_ + 1);
   file_viewer_text_ = Alloc2d(text_rows_, text_cols_ + 1);

@@ -59,6 +59,11 @@ static bool SetUsbConfig(const std::string& state) {
   return android::base::WaitForProperty("sys.usb.state", state);
 }
 
+static bool SetUsbRole(const std::string& role) {
+  android::base::SetProperty("sys.usb.role", role);
+  return android::base::WaitForProperty("sys.usb.role", role);
+}
+
 // Parses the minadbd command in |message|; returns MinadbdCommand::kError upon errors.
 static MinadbdCommand ParseMinadbdCommand(const std::string& message) {
   if (!android::base::StartsWith(message, kMinadbdCommandPrefix)) {
@@ -355,9 +360,14 @@ static void CreateMinadbdServiceAndExecuteCommands(
 InstallResult ApplyFromAdb(Device* device, bool rescue_mode, Device::BuiltinAction* reboot_action) {
   // Save the usb state to restore after the sideload operation.
   std::string usb_state = android::base::GetProperty("sys.usb.state", "none");
+  std::string usb_role = android::base::GetProperty("sys.usb.role", "unknown");
   // Clean up state and stop adbd.
   if (usb_state != "none" && !SetUsbConfig("none")) {
     LOG(ERROR) << "Failed to clear USB config";
+    return INSTALL_ERROR;
+  }
+  if (usb_role != "device" && !SetUsbRole("device")) {
+    LOG(ERROR) << "Failed to set USB role to device";
     return INSTALL_ERROR;
   }
 
@@ -405,6 +415,10 @@ InstallResult ApplyFromAdb(Device* device, bool rescue_mode, Device::BuiltinActi
     if (!SetUsbConfig(usb_state)) {
       LOG(ERROR) << "Failed to set USB config to " << usb_state;
     }
+  }
+
+  if (usb_role != "device" && !SetUsbRole("host")) {
+    LOG(ERROR) << "Failed to set USB role back to host";
   }
 
   return install_result;

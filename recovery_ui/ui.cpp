@@ -655,7 +655,8 @@ bool RecoveryUI::HasPowerKey() const {
 }
 
 bool RecoveryUI::HasTouchScreen() const {
-  return has_touch_screen;
+  std::string usb_role = android::base::GetProperty("sys.usb.role", "unknown");
+  return usb_role == "host";
 }
 
 void RecoveryUI::FlushKeys() {
