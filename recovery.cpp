@@ -844,13 +844,20 @@ Device::BuiltinAction start_recovery(Device* device, const std::vector<std::stri
   std::string ver = android::base::GetProperty("ro.vendor.teslogic.os.build.version", "");
   std::string ver_type = android::base::GetProperty("ro.vendor.teslogic.os.build.type", "unknown");
 
+  std::string ram_gb = android::base::GetProperty("ro.screenmate.ram", "");
+  std::string storage_gb = android::base::GetProperty("ro.screenmate.storage", "");
+  std::string model = android::base::GetProperty("ro.product.system.model", "Screenmate");
+
+  if (!ram_gb.empty() && !storage_gb.empty()) 
+    model += " " + ram_gb + " / " + storage_gb;
+
   if (ver.empty() || ver == "..")
     ver = "unknown";
 
   std::vector<std::string> title_lines = {
     "SOS " + ver + " (" + ver_type + ")",
+    model,
   };
-  title_lines.push_back(android::base::GetProperty("ro.product.system.model", ""));
   if (android::base::GetBoolProperty("ro.build.ab_update", false)) {
     std::string slot = android::base::GetProperty("ro.boot.slot_suffix", "");
     if (android::base::StartsWith(slot, "_")) slot.erase(0, 1);

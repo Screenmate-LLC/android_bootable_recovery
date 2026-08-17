@@ -339,7 +339,7 @@ int update_verifier(int argc, char** argv) {
     // The current slot has not booted successfully.
 
     bool skip_verification = false;
-    std::string verity_mode = android::base::GetProperty("ro.boot.veritymode", "");
+    std::string verity_mode = android::base::GetProperty("ro.boot.screenmate.vb.verity_mode", android::base::GetProperty("ro.boot.veritymode", ""));
     if (verity_mode.empty()) {
       // Skip the verification if ro.boot.veritymode property is not set. This could be a result
       // that device doesn't support dm-verity, or has disabled that.

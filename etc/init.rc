@@ -100,7 +100,7 @@ service console /system/bin/sh
     disabled
     user root
     group root
-    seclabel u:r:su:s0
+    seclabel u:r:sosp:s0
     setenv HOSTNAME console
 
 on init && property:ro.debuggable=1
@@ -116,7 +116,7 @@ service recovery /system/bin/recovery
     seclabel u:r:recovery:s0
     user root
 
-service adbd /system/bin/adbd --root_seclabel=u:r:su:s0 --device_banner=recovery
+service adbd /system/bin/adbd --cute_seclabel=u:r:sosp:s0 --device_banner=recovery
     disabled
     socket adbd stream 660 system system
     seclabel u:r:adbd:s0
@@ -129,7 +129,7 @@ service fastbootd /system/bin/fastbootd
     user root
 
 # Restart adbd so it can run as root
-on property:service.adb.root=1
+on property:service.adb.cute=1
     restart adbd
 
 on fs && property:sys.usb.configfs=1
