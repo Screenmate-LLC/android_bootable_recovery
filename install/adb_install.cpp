@@ -48,6 +48,7 @@
 #include "otautil/sysutil.h"
 #include "recovery_ui/device.h"
 #include "recovery_ui/ui.h"
+#include "recovery_wifi/properties.h"
 
 // A CommandFunction returns a pair of (result, should_continue), which indicates the command
 // execution result and whether it should proceed to the next iteration. The execution result will
@@ -366,7 +367,10 @@ InstallResult ApplyFromAdb(Device* device, bool rescue_mode, Device::BuiltinActi
     LOG(ERROR) << "Failed to clear USB config";
     return INSTALL_ERROR;
   }
-  if (usb_role != "device" && !SetUsbRole("device")) {
+  // The touch screen is on the same port.
+  const bool change_usb_role =
+      usb_role != "device" && android::base::GetProperty(kWifiSideloadProp, "") != "1";
+  if (change_usb_role && !SetUsbRole("device")) {
     LOG(ERROR) << "Failed to set USB role to device";
     return INSTALL_ERROR;
   }
@@ -417,7 +421,7 @@ InstallResult ApplyFromAdb(Device* device, bool rescue_mode, Device::BuiltinActi
     }
   }
 
-  if (usb_role != "device" && !SetUsbRole("host")) {
+  if (change_usb_role && !SetUsbRole("host")) {
     LOG(ERROR) << "Failed to set USB role back to host";
   }
 

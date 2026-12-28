@@ -21,8 +21,11 @@
 #include <stdlib.h>
 #include <strings.h>
 
+#include <string>
+
 #include <android-base/logging.h>
 #include <android-base/parseint.h>
+#include <android-base/properties.h>
 
 #include "adb.h"
 #include "adb_auth.h"
@@ -30,6 +33,7 @@
 
 #include "minadbd/types.h"
 #include "minadbd_services.h"
+#include "recovery_wifi/properties.h"
 
 using namespace std::string_literals;
 
@@ -67,6 +71,10 @@ int main(int argc, char** argv) {
   socket_access_allowed = false;
 
   usb_init();
+
+  if (android::base::GetProperty(kWifiEnableProp, "") == "1") {
+    local_init("tcp:" + std::to_string(kSideloadPort));
+  }
 
   VLOG(ADB) << "Event loop starting";
   fdevent_loop();

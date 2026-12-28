@@ -59,7 +59,7 @@ status_t PublicVolume::readMetadata() {
     std::string label;
     status_t res = ReadMetadataUntrusted(mDevPath, mFsType, mFsUuid, label);
     if (!label.empty()) {
-        setPartLabel(label);
+        setPartLabel(getPartLabel() + " " + label);
         // iso9660 has no UUID, we use label as UUID
         if ((mFsType == "iso9660" || mFsType == "udf") && mFsUuid.empty() && !label.empty()) {
             std::replace(label.begin(), label.end(), ' ', '_');

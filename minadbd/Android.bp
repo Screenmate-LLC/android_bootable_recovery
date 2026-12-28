@@ -96,10 +96,15 @@ cc_binary {
         "minadbd.cpp",
     ],
 
+    header_libs: [
+        "librecovery_wifi_headers",
+    ],
+
     shared_libs: [
         "android.hardware.health-V3-ndk", // from librecovery_utils
         "libbase",
         "libcrypto",
+        "libssl",
     ],
 
     static_libs: [
